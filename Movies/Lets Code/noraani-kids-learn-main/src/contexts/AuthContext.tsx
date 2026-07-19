@@ -1,88 +1,157 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { User, Session } from '@supabase/supabase-js';
-import { supabase } from '@/integrations/supabase/client';
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import type { AuthError, Session, User } from "@supabase/supabase-js";
+import { supabase } from "@/integrations/supabase/client";
+import type { AppRole, Profile } from "@/types/app";
 
-interface AuthContextType {
+type AuthResult = Promise<{ error: AuthError | Error | null }>;
+
+interface AuthContextValue {
   user: User | null;
   session: Session | null;
+  profile: Profile | null;
+  role: AppRole | null;
   loading: boolean;
-  signIn: (email: string, password: string) => Promise<{ error: any }>;
-  signUp: (email: string, password: string, firstName?: string, lastName?: string) => Promise<{ error: any }>;
-  signOut: () => Promise<void>;
+  profileError: string | null;
+  signIn: (email: string, password: string) => AuthResult;
+  signUp: (email: string, password: string, fullName: string) => AuthResult;
+  signInWithGoogle: () => AuthResult;
+  sendPhoneOtp: (phone: string) => AuthResult;
+  verifyPhoneOtp: (phone: string, token: string) => AuthResult;
+  requestPasswordReset: (email: string) => AuthResult;
+  updatePassword: (password: string) => AuthResult;
+  refreshProfile: () => Promise<void>;
+  signOut: () => AuthResult;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const AuthContext = createContext<AuthContextValue | null>(null);
 
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
-};
+const normalizeProfile = (row: Record<string, unknown>, user: User): Profile => ({
+  id: String(row.id),
+  full_name: String(row.full_name || user.user_metadata.full_name || user.email?.split("@")[0] || "Student"),
+  avatar_url: typeof row.avatar_url === "string" ? row.avatar_url : null,
+  email: user.email ?? null,
+  phone: user.phone ?? null,
+  role: (["student", "teacher", "super_admin"].includes(String(row.role)) ? row.role : "student") as AppRole,
+  learning_goal: (row.learning_goal as Profile["learning_goal"]) ?? null,
+  streak_count: Number(row.streak_count || 0),
+  longest_streak: Number(row.longest_streak || 0),
+  total_minutes_learned: Number(row.total_minutes_learned || 0),
+  last_active_date: typeof row.last_active_date === "string" ? row.last_active_date : null,
+  preferred_language: String(row.preferred_language || "en"),
+  created_at: String(row.created_at || new Date().toISOString()),
+  updated_at: String(row.updated_at || new Date().toISOString()),
+});
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
+export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [profileError, setProfileError] = useState<string | null>(null);
+
+  const loadProfile = async (user: User) => {
+    setProfileError(null);
+    const initial = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
+    let profileData: unknown = initial.data;
+    let profileLoadError = initial.error;
+    if (!profileData && !profileLoadError) {
+      const repaired = await supabase.rpc("ensure_my_profile").single();
+      profileData = repaired.data;
+      profileLoadError = repaired.error;
+    }
+    if (profileLoadError || !profileData) {
+      setProfile(null);
+      setProfileError(profileLoadError?.message || "Your profile could not be loaded.");
+      return;
+    }
+    setProfile(normalizeProfile(profileData as Record<string, unknown>, user));
+  };
 
   useEffect(() => {
-    // Set up auth state listener
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        setLoading(false);
+    let active = true;
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (!active) return;
+      setSession(data.session);
+      if (data.session?.user) await loadProfile(data.session.user);
+      if (active) setLoading(false);
+    });
+    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (!active) return;
+      setSession(nextSession);
+      if (nextSession?.user) {
+        queueMicrotask(() => loadProfile(nextSession.user));
+      } else {
+        setProfile(null);
+        setProfileError(null);
       }
-    );
-
-    // Check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
       setLoading(false);
     });
-
-    return () => subscription.unsubscribe();
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
   }, []);
 
-  const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-    return { error };
-  };
-
-  const signUp = async (email: string, password: string, firstName?: string, lastName?: string) => {
-    const redirectUrl = `${window.location.origin}/`;
-    
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: redirectUrl,
-        data: {
-          first_name: firstName,
-          last_name: lastName,
-        }
-      }
-    });
-    return { error };
-  };
-
-  const signOut = async () => {
-    await supabase.auth.signOut();
-  };
-
-  const value = {
-    user,
+  const value = useMemo<AuthContextValue>(() => ({
+    user: session?.user ?? null,
     session,
+    profile,
+    role: profile?.role ?? null,
     loading,
-    signIn,
-    signUp,
-    signOut,
-  };
+    profileError,
+    signIn: async (email, password) => {
+      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      return { error };
+    },
+    signUp: async (email, password, fullName) => {
+      const { error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: {
+          data: { full_name: fullName.trim() },
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+      return { error };
+    },
+    signInWithGoogle: async () => {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: `${window.location.origin}/auth/callback` },
+      });
+      return { error };
+    },
+    sendPhoneOtp: async (phone) => {
+      const { error } = await supabase.auth.signInWithOtp({ phone: phone.trim() });
+      return { error };
+    },
+    verifyPhoneOtp: async (phone, token) => {
+      const { error } = await supabase.auth.verifyOtp({ phone: phone.trim(), token: token.trim(), type: "sms" });
+      return { error };
+    },
+    requestPasswordReset: async (email) => {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/auth/reset-password`,
+      });
+      return { error };
+    },
+    updatePassword: async (password) => {
+      const { error } = await supabase.auth.updateUser({ password });
+      return { error };
+    },
+    refreshProfile: async () => {
+      if (session?.user) await loadProfile(session.user);
+    },
+    signOut: async () => {
+      const { error } = await supabase.auth.signOut();
+      return { error };
+    },
+  }), [loading, profile, profileError, session]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-};
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error("useAuth must be used within AuthProvider");
+  return context;
+}

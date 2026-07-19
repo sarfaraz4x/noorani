@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button";
-import { PhoneCall, Menu, X } from "lucide-react";
+import { PhoneCall, Menu, Smartphone, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
 
 const navLinks = [
   { to: "/programs", label: "Programs" },
@@ -14,6 +15,8 @@ const navLinks = [
 const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const { user, role } = useAuth();
+  const appTarget = role === "super_admin" ? "/admin" : role === "teacher" ? "/teacher" : "/app";
 
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
@@ -47,7 +50,7 @@ const Header = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center space-x-10">
+          <nav className="hidden lg:flex items-center gap-6 xl:gap-8">
             {navLinks.map(link => (
               <Link
                 key={link.to}
@@ -57,16 +60,22 @@ const Header = () => {
                 {link.label}
               </Link>
             ))}
+            <Button
+              variant={location.pathname === "/mobile-app" ? "default" : "outline"}
+              size="sm"
+              className="rounded-full border-2 border-teal-600 px-4 font-bold text-teal-700 shadow-sm hover:bg-teal-600 hover:text-white"
+              asChild
+            >
+              <Link to="/mobile-app">
+                <Smartphone className="mr-1.5 h-4 w-4" />
+                Mobile App
+              </Link>
+            </Button>
           </nav>
 
           {/* Desktop CTA Buttons */}
           <div className="hidden lg:flex items-center space-x-3">
-            <Button variant="outline" size="lg" className="border-2 border-primary text-primary font-bold hover:bg-primary/10 transition-colors duration-200" asChild>
-              <a href="/auth?login=true">Student Login</a>
-            </Button>
-            <Button variant="hero" size="lg" className="shadow-lg" asChild>
-              <a href="/auth">Sign Up Now</a>
-            </Button>
+            {user ? <Button variant="hero" size="lg" asChild><Link to={appTarget}>Open learning app</Link></Button> : <><Button variant="outline" size="lg" className="border-2 border-primary text-primary font-bold hover:bg-primary/10 transition-colors duration-200" asChild><Link to="/auth?login=true">Sign in</Link></Button><Button variant="hero" size="lg" className="shadow-lg" asChild><Link to="/auth">Sign up</Link></Button></>}
           </div>
 
           {/* Mobile menu button */}
@@ -106,15 +115,18 @@ const Header = () => {
                     {link.label}
                   </Link>
                 ))}
+                <Link
+                  to="/mobile-app"
+                  className={`flex items-center gap-2 rounded-xl border-2 border-teal-600 px-3 py-2 text-base font-bold transition-colors ${location.pathname === "/mobile-app" ? "bg-teal-600 text-white" : "text-teal-700 hover:bg-teal-50"}`}
+                  onClick={closeMobileMenu}
+                >
+                  <Smartphone className="h-5 w-5" />
+                  Mobile App
+                </Link>
               </nav>
               {/* Mobile CTA Buttons - Compact */}
               <div className="flex flex-col space-y-2 pt-2 border-t border-border mt-2">
-                <Button variant="outline" size="sm" className="border-2 border-primary text-primary font-bold hover:bg-primary/10 transition-colors duration-200 text-sm py-2" asChild>
-                  <a href="/auth?login=true" onClick={closeMobileMenu}>Student Login</a>
-                </Button>
-                <Button variant="hero" size="sm" className="shadow-lg text-sm py-2" asChild>
-                  <a href="/auth" onClick={closeMobileMenu}>Sign Up Now</a>
-                </Button>
+                {user ? <Button variant="hero" size="sm" asChild><Link to={appTarget} onClick={closeMobileMenu}>Open learning app</Link></Button> : <><Button variant="outline" size="sm" className="border-2 border-primary text-primary font-bold" asChild><Link to="/auth?login=true" onClick={closeMobileMenu}>Sign in</Link></Button><Button variant="hero" size="sm" asChild><Link to="/auth" onClick={closeMobileMenu}>Sign up</Link></Button></>}
               </div>
             </div>
           </div>
