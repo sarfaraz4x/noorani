@@ -56,6 +56,14 @@ export default function MobileApp() {
               Help your child build Quranic Arabic and Islamic knowledge through a warm, guided mobile experience—using the same account and progress as the website.
             </p>
 
+            <div className="mx-auto mt-6 flex w-fit items-center gap-3 rounded-2xl border border-amber-200 bg-white/80 px-5 py-3 shadow-sm backdrop-blur lg:mx-0">
+              <span className="text-3xl font-black text-slate-900">₹199</span>
+              <span className="border-l border-amber-200 pl-3 text-left text-sm font-bold leading-5 text-slate-600">
+                Lifetime access
+                <span className="block text-xs font-semibold text-teal-700">One-time payment</span>
+              </span>
+            </div>
+
             <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row lg:items-start">
               {APK_DOWNLOAD_URL ? <Button size="lg" className="h-14 rounded-2xl px-7 text-base font-black shadow-xl shadow-primary/20" asChild>
                 <a href={APK_DOWNLOAD_URL} download>
@@ -106,6 +114,29 @@ export default function MobileApp() {
         <div className="container mx-auto px-4 lg:px-6">
           <div className="mx-auto max-w-2xl text-center"><p className="font-bold uppercase tracking-[.2em] text-teal-600">Made for meaningful learning</p><h2 className="mt-3 text-4xl font-black text-slate-900 md:text-5xl">Everything your learner needs</h2><p className="mt-4 text-lg text-slate-600">A calm, focused experience that makes daily learning feel achievable and rewarding.</p></div>
           <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{features.map(({ icon: Icon, title, text }) => <article key={title} className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl"><span className="inline-flex rounded-2xl bg-teal-50 p-3 text-teal-700 transition group-hover:bg-teal-600 group-hover:text-white"><Icon className="h-6 w-6" /></span><h3 className="mt-5 text-xl font-black text-slate-900">{title}</h3><p className="mt-2 leading-7 text-slate-600">{text}</p></article>)}</div>
+        </div>
+      </section>
+
+      <section className="px-4 pb-20 lg:pb-28">
+        <div className="container mx-auto max-w-5xl overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-teal-950 via-teal-900 to-slate-950 px-6 py-12 text-white shadow-2xl shadow-teal-950/15 md:px-12 lg:grid lg:grid-cols-[1fr_auto] lg:items-center lg:gap-12 lg:py-14">
+          <div>
+            <Badge className="rounded-full bg-amber-300 px-4 py-1.5 font-black text-slate-950 hover:bg-amber-300">Quranic 700</Badge>
+            <h2 className="mt-5 text-3xl font-black md:text-5xl">Understand more—without another monthly bill.</h2>
+            <p className="mt-4 max-w-2xl text-lg leading-8 text-teal-50/80">Learn 700 high-frequency Quranic words with meanings, transliteration, examples, quizzes and synced progress.</p>
+            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm font-bold text-teal-50">
+              <span className="flex items-center gap-2"><Check className="h-5 w-5 text-amber-300" /> Lifetime access</span>
+              <span className="flex items-center gap-2"><Check className="h-5 w-5 text-amber-300" /> One-time payment</span>
+              <span className="flex items-center gap-2"><Check className="h-5 w-5 text-amber-300" /> Web and mobile learning</span>
+            </div>
+          </div>
+          <div className="mt-9 rounded-3xl border border-white/10 bg-white/10 p-6 text-center backdrop-blur lg:mt-0 lg:min-w-64">
+            <p className="text-sm font-bold uppercase tracking-[.2em] text-amber-300">Lifetime price</p>
+            <p className="mt-2 text-6xl font-black">₹199</p>
+            <p className="mt-1 text-sm font-semibold text-teal-100">Pay once. Learn for life.</p>
+            <Button size="lg" className="mt-6 h-14 w-full rounded-2xl bg-amber-300 font-black text-slate-950 hover:bg-amber-200" asChild>
+              <Link to="/auth">Get lifetime access <ArrowRight className="ml-2 h-5 w-5" /></Link>
+            </Button>
+          </div>
         </div>
       </section>
 

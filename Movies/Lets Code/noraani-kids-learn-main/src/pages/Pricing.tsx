@@ -95,12 +95,34 @@ export default function Pricing() {
                   <li>Select your course and learning plan</li>
                   <li>No registration fee</li>
                   <li>Special 3-month bundle offers available</li>
+                  <li>Quranic 700 app access for Rs. 199—one time, for life</li>
                   <li>Learning the Holy Quran is <span className="font-bold text-primary">PRICELESS!</span></li>
                 </ul>
               </div>
               <div className="bg-white/80 rounded-2xl p-6 shadow flex flex-col gap-2">
                 <h3 className="text-xl font-bold text-primary mb-2">NO REGISTRATION FEE</h3>
                 <p className="text-slate-700">There are no setup charges and no registration fees. You just pay for the course you enroll in. Start your child's learning at any time and enjoy flexible scheduling.</p>
+              </div>
+            </div>
+
+            {/* Quranic 700 Lifetime Plan */}
+            <div className="mb-10 overflow-hidden rounded-3xl bg-gradient-to-br from-teal-950 via-teal-900 to-slate-950 p-6 text-white shadow-xl md:flex md:items-center md:justify-between md:gap-8 md:p-8">
+              <div>
+                <span className="inline-flex rounded-full bg-amber-300 px-3 py-1 text-xs font-black uppercase tracking-wider text-slate-950">Mobile app special</span>
+                <h2 className="mt-4 text-3xl font-black">Quranic 700 Lifetime Access</h2>
+                <p className="mt-2 max-w-2xl leading-7 text-teal-50/80">Learn 700 high-frequency Quranic words with meanings, transliteration, examples, quizzes and synced progress on web and mobile.</p>
+                <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-teal-50">
+                  <span>✓ One-time payment</span>
+                  <span>✓ No monthly fee</span>
+                  <span>✓ Lifetime learning access</span>
+                </div>
+              </div>
+              <div className="mt-6 shrink-0 rounded-2xl border border-white/10 bg-white/10 p-5 text-center backdrop-blur md:mt-0 md:min-w-56">
+                <p className="text-5xl font-black">Rs. 199</p>
+                <p className="mt-1 text-sm font-bold text-amber-300">Pay once. Learn for life.</p>
+                <Button className="mt-4 w-full rounded-full bg-amber-300 font-black text-slate-950 hover:bg-amber-200" asChild>
+                  <Link to="/mobile-app">View Quranic 700</Link>
+                </Button>
               </div>
             </div>
 
