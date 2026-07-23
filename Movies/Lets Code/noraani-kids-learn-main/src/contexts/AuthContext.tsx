@@ -14,6 +14,8 @@ interface AuthContextValue {
   profileError: string | null;
   signIn: (email: string, password: string) => AuthResult;
   signUp: (email: string, password: string, fullName: string) => AuthResult;
+  verifyEmailOtp: (email: string, token: string) => AuthResult;
+  resendSignupOtp: (email: string) => AuthResult;
   signInWithGoogle: () => AuthResult;
   sendPhoneOtp: (phone: string) => AuthResult;
   verifyPhoneOtp: (phone: string, token: string) => AuthResult;
@@ -108,8 +110,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         password,
         options: {
           data: { full_name: fullName.trim() },
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
         },
+      });
+      return { error };
+    },
+    verifyEmailOtp: async (email, token) => {
+      const { error } = await supabase.auth.verifyOtp({
+        email: email.trim(),
+        token: token.trim(),
+        type: "signup",
+      });
+      return { error };
+    },
+    resendSignupOtp: async (email) => {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: email.trim(),
       });
       return { error };
     },

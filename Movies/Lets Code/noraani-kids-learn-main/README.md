@@ -44,5 +44,6 @@ npx tsc -p tsconfig.app.json --noEmit
    - local equivalents under `http://localhost:5173`
 4. Keep the mobile scheme (`alafaque-academy://...`) configured alongside web URLs.
 5. Deploy and verify the shared app migrations and the `hms-proxy` Edge Function. Review the website's dated admin-policy migration before applying it; do not replay unrelated historical migrations against an established database.
+6. Push `supabase/config.toml` to the linked Supabase project so the confirmation email uses the OTP-only template in `supabase/templates/confirmation.html`.
 
 See [Architecture](docs/ARCHITECTURE.md), [Audit](docs/PROJECT_AUDIT.md), and [Migration summary](docs/MIGRATION_SUMMARY.md).
