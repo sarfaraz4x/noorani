@@ -1,5 +1,1 @@
 project_id = "lrotqlxqurylpmcmknlr"
-
-[auth.email.template.confirmation]
-subject = "Your Alafaque verification code"
-content_path = "./supabase/templates/confirmation.html"
