@@ -25,6 +25,7 @@ import AuthCallback from "@/pages/auth/AuthCallback";
 import ResetPassword from "@/pages/auth/ResetPassword";
 import StudentDashboard from "@/pages/app/StudentDashboard";
 import CoursesPage from "@/pages/app/CoursesPage";
+import CourseDetailPage from "@/pages/app/CourseDetailPage";
 import WordsPage from "@/pages/app/WordsPage";
 import WordDetailPage from "@/pages/app/WordDetailPage";
 import ProgressPage from "@/pages/app/ProgressPage";
@@ -74,6 +75,7 @@ const App = () => (
               <Route element={<AppShell />}>
                 <Route path="/app" element={<StudentDashboard />} />
                 <Route path="/app/courses" element={<CoursesPage />} />
+                <Route path="/app/courses/:courseId" element={<CourseDetailPage />} />
                 <Route path="/app/words" element={<WordsPage />} />
                 <Route path="/app/words/:wordId" element={<WordDetailPage />} />
                 <Route path="/app/progress" element={<ProgressPage />} />
