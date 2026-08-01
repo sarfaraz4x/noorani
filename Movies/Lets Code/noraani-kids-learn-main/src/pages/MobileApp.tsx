@@ -90,7 +90,7 @@ export default function MobileApp() {
               <div className="absolute left-1/2 top-3 z-20 h-6 w-28 -translate-x-1/2 rounded-full bg-slate-900" />
               <div className="min-h-[610px] overflow-hidden rounded-[2.6rem] bg-[#fffaf1]">
                 <div className="bg-gradient-to-br from-slate-950 to-teal-900 px-5 pb-7 pt-12 text-white">
-                  <div className="flex items-center justify-between"><div><p className="text-xs text-teal-200">Assalamu alaikum</p><p className="font-black">Young Learner</p></div><img src="/alafaque.png" alt="" className="h-11 w-11 rounded-full bg-white object-cover" /></div>
+                  <div className="flex items-center justify-between"><div><p className="text-xs text-teal-200">Assalamu alaikum</p><p className="font-black">Young Learner</p></div><img src="/brand-mark.png" alt="" className="h-11 w-11 rounded-xl bg-white object-contain p-1" /></div>
                   <div className="mt-6 rounded-2xl bg-white/10 p-4 backdrop-blur"><div className="flex items-center justify-between"><span className="text-xs text-teal-100">Today’s learning</span><span className="text-xs font-bold text-amber-300">60%</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-white/15"><div className="h-full w-3/5 rounded-full bg-amber-300" /></div></div>
                 </div>
                 <div className="space-y-4 p-5">

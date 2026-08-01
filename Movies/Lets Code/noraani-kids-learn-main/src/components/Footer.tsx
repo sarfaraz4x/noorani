@@ -30,13 +30,8 @@ const Footer = () => {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 mb-8">
           {/* Logo and Description */}
           <div className="col-span-2 lg:col-span-2">
-            <div className="flex items-center space-x-2 mb-4">
-              <div className="w-10 h-10 rounded-full overflow-hidden bg-white">
-                <img src="/alafaque.png" alt="Al Afaque Logo" className="w-full h-full object-cover" />
-              </div>
-              <div className="flex flex-col">
-                <span className="font-bold text-lg text-background">AL AFAQUE</span>
-              </div>
+            <div className="mb-4 inline-flex rounded-xl bg-white px-3 py-2">
+              <img src="/brand-wordmark.png" alt="Al Afaque Academy" className="h-10 w-auto object-contain" />
             </div>
             <p className="text-background/70 mb-4 leading-relaxed text-sm">
               Nurturing young hearts with Islamic knowledge, values, and character development through interactive online learning.

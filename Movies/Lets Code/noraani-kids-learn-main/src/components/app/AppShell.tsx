@@ -34,7 +34,7 @@ export function AppShell() {
     <aside className={cn("fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r bg-slate-950 text-white transition-transform lg:translate-x-0", open ? "translate-x-0" : "-translate-x-full")}>
       <div className="flex h-20 items-center justify-between border-b border-white/10 px-5">
         <NavLink to="/" className="flex items-center gap-3" onClick={() => setOpen(false)}>
-          <img src="/alafaque.png" alt="Alafaque" className="h-11 w-11 rounded-full bg-white object-cover" />
+          <img src="/brand-mark.png" alt="Al Afaque Academy" className="h-11 w-11 rounded-xl bg-white object-contain p-1" />
           <span className="font-bold tracking-wide">AL AFAQUE</span>
         </NavLink>
         <button className="lg:hidden" onClick={() => setOpen(false)} aria-label="Close navigation"><X /></button>

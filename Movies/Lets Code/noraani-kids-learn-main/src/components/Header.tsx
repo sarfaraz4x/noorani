@@ -40,13 +40,8 @@ const Header = () => {
       <header className="sticky top-0 z-40 w-full bg-background/95 backdrop-blur-sm border-b border-border">
         <div className="container mx-auto px-4 lg:px-6 h-16 flex items-center justify-between">
           {/* Logo */}
-          <Link to="/" className="flex items-center space-x-2 drop-shadow-lg hover:scale-105 transition-transform duration-200" onClick={closeMobileMenu}>
-            <div className="w-16 h-16 flex items-center justify-center">
-              <img src="/alafaque.png" alt="Al Afaque Logo" className="w-16 h-16 rounded-full object-cover shadow-lg bg-white" />
-            </div>
-            <div className="flex flex-col ml-1">
-              <span className="font-black text-2xl text-primary tracking-tight leading-none drop-shadow-sm font-sans">AL AFAQUE</span>
-            </div>
+          <Link to="/" className="flex items-center drop-shadow-sm hover:scale-105 transition-transform duration-200" onClick={closeMobileMenu}>
+            <img src="/brand-wordmark.png" alt="Al Afaque Academy" className="h-14 w-auto max-w-[165px] object-contain" />
           </Link>
 
           {/* Desktop Navigation */}
