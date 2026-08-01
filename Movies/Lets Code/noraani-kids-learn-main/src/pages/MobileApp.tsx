@@ -23,7 +23,7 @@ import { Badge } from "@/components/ui/badge";
 
 // Public Cloudflare R2 object. Keep this as a direct APK URL so Android users
 // can start downloading with one tap, without needing to sign in first.
-const APK_DOWNLOAD_URL = "https://pub-4380c73d2bd04036a7d868bbd8a9fcea.r2.dev/base.apk";
+const APK_DOWNLOAD_URL = "https://pub-4380c73d2bd04036a7d868bbd8a9fcea.r2.dev/alafaque.apk";
 
 const features = [
   { icon: BookOpen, title: "Quranic 700", text: "Learn high-frequency Quranic words with meanings, transliteration and examples." },
