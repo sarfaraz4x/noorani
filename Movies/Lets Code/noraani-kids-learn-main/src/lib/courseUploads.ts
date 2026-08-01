@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 
-export type CourseUploadKind = "thumbnail" | "video" | "resource";
+export type CourseUploadKind = "thumbnail" | "video" | "audio" | "resource";
 
 type UploadOptions = {
   courseId: string;
@@ -21,15 +21,21 @@ const encodeObjectKey = (key: string) => key.split("/").map(encodeURIComponent).
 export async function uploadCourseFile({ courseId, kind, file, signal, onProgress }: UploadOptions) {
   if (signal?.aborted) throw abortError();
   const publicBase = (import.meta.env.VITE_R2_PUBLIC_BASE || "").replace(/\/$/, "");
-  if (!publicBase) throw new Error("R2 public URL is missing. Set VITE_R2_PUBLIC_BASE.");
-
-  const { data, error } = await supabase.functions.invoke("r2-upload-url", {
-    body: { courseId, kind, fileName: file.name, contentType: file.type || "application/octet-stream", fileSize: file.size },
+  const prepareUpload = (uploadKind: CourseUploadKind) => supabase.functions.invoke("r2-upload-url", {
+    body: { courseId, kind: uploadKind, fileName: file.name, contentType: file.type || "application/octet-stream", fileSize: file.size },
   });
+  let { data, error } = await prepareUpload(kind);
+  if (kind === "audio" && error) {
+    let serverMessage = "";
+    try { serverMessage = (await error.context?.clone?.().json())?.error || ""; } catch { /* use the standard error */ }
+    if (/invalid upload type/i.test(serverMessage || error.message || "")) ({ data, error } = await prepareUpload("resource"));
+  }
   if (signal?.aborted) throw abortError();
   if (error || !data?.uploadUrl || !data?.objectKey) {
     throw new Error(error?.message || "Could not prepare the R2 upload.");
   }
+  const deliveryUrl = data.publicUrl || (publicBase ? `${publicBase}/${encodeObjectKey(data.objectKey)}` : "");
+  if (!deliveryUrl) throw new Error("The upload service did not provide a playback URL.");
 
   await new Promise<void>((resolve, reject) => {
     const request = new XMLHttpRequest();
@@ -53,5 +59,5 @@ export async function uploadCourseFile({ courseId, kind, file, signal, onProgres
   });
 
   onProgress?.(1);
-  return `${publicBase}/${encodeObjectKey(data.objectKey)}`;
+  return deliveryUrl;
 }

@@ -3,7 +3,7 @@ import type { AuthError, Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import type { AppRole, Profile } from "@/types/app";
 
-type AuthResult = Promise<{ error: AuthError | Error | null }>;
+type AuthResult = Promise<{ error: AuthError | Error | null; accountExists?: boolean }>;
 
 interface AuthContextValue {
   user: User | null;
@@ -13,7 +13,7 @@ interface AuthContextValue {
   loading: boolean;
   profileError: string | null;
   signIn: (email: string, password: string) => AuthResult;
-  signUp: (email: string, password: string, fullName: string) => AuthResult;
+  signUp: (email: string, password: string, fullName: string, contactPhone: string) => AuthResult;
   signInWithGoogle: () => AuthResult;
   sendPhoneOtp: (phone: string) => AuthResult;
   verifyPhoneOtp: (phone: string, token: string) => AuthResult;
@@ -30,7 +30,7 @@ const normalizeProfile = (row: Record<string, unknown>, user: User): Profile => 
   full_name: String(row.full_name || user.user_metadata.full_name || user.email?.split("@")[0] || "Student"),
   avatar_url: typeof row.avatar_url === "string" ? row.avatar_url : null,
   email: user.email ?? null,
-  phone: user.phone ?? null,
+  phone: typeof row.phone === "string" ? row.phone : user.phone ?? null,
   role: (["student", "teacher", "super_admin"].includes(String(row.role)) ? row.role : "student") as AppRole,
   learning_goal: (row.learning_goal as Profile["learning_goal"]) ?? null,
   streak_count: Number(row.streak_count || 0),
@@ -102,16 +102,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       return { error };
     },
-    signUp: async (email, password, fullName) => {
-      const { error } = await supabase.auth.signUp({
+    signUp: async (email, password, fullName, contactPhone) => {
+      const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
         options: {
-          data: { full_name: fullName.trim() },
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          data: { full_name: fullName.trim(), phone: contactPhone },
         },
       });
-      return { error };
+      const errorCode = String(error?.code || "").toLowerCase();
+      const errorMessage = String(error?.message || "").toLowerCase();
+      const accountExists = ["email_exists", "user_already_exists"].includes(errorCode)
+        || errorMessage.includes("already registered")
+        || errorMessage.includes("already exists")
+        || Boolean(data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0);
+      if (accountExists) return { error: new Error("This email already has an account. Please login."), accountExists: true };
+      if (error) return { error };
+      if (!data.session) return { error: new Error("Automatic login is unavailable. Confirm that email verification is disabled in Supabase, then try again.") };
+      if (data.user) {
+        const profileResult = await supabase.from("profiles").update({ phone: contactPhone }).eq("id", data.user.id);
+        if (!profileResult.error) await loadProfile(data.user);
+      }
+      return { error: null, accountExists: false };
     },
     signInWithGoogle: async () => {
       const { error } = await supabase.auth.signInWithOAuth({
