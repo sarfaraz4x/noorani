@@ -85,7 +85,7 @@ const WhyChooseUs = () => {
               Why Choose Al Afaque?
             </h2>
             <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-              Discover why thousands of Muslim families trust Al Afaque for their children's Islamic education
+              Discover how Al Afaque supports families in their children's Islamic education
             </p>
           </div>
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Clock3, ExternalLink, Film, Link2, RefreshCw, Search, VideoOff } from "lucide-react";
+import { Clock3, Film, Link2, Play, RefreshCw, Search, VideoOff } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminLiveClass, loadAdminLiveClasses } from "@/lib/adminLiveClasses";
+import { PlayerVideo, VideoPlayerDialog } from "@/components/app/VideoPlayerDialog";
 
 type RecordingFilter = "all" | "available" | "missing";
 
@@ -31,6 +32,7 @@ export default function AdminRecordingsPage() {
   const [editing, setEditing] = useState<AdminLiveClass | null>(null);
   const [recordingUrl, setRecordingUrl] = useState("");
   const [message, setMessage] = useState("");
+  const [playing, setPlaying] = useState<PlayerVideo | null>(null);
 
   const recordings = useQuery({
     queryKey: ["admin-recordings"],
@@ -93,12 +95,13 @@ export default function AdminRecordingsPage() {
 
     <section className="grid gap-4 lg:grid-cols-2">{filtered.map((item) => {
       const course = Array.isArray(item.course) ? item.course[0] : item.course;
-      return <Card key={item.id} className="overflow-hidden"><CardContent className="p-5"><div className="flex items-start justify-between gap-4"><div className="min-w-0"><h2 className="truncate text-lg font-black">{item.title}</h2><p className="mt-1 text-sm text-muted-foreground">{item.teacher_name || "Unknown teacher"}{course?.title ? ` · ${course.title}` : ""}</p></div><Badge className={item.recording_url ? "bg-emerald-600 hover:bg-emerald-600" : "bg-amber-500 hover:bg-amber-500"}>{item.recording_url ? "Available" : "Missing link"}</Badge></div><div className="mt-5 grid grid-cols-2 gap-3 text-sm"><div className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-muted-foreground">Class ended</p><p className="mt-1 font-semibold">{item.ended_at ? new Date(item.ended_at).toLocaleString() : "Date unavailable"}</p></div><div className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-muted-foreground">Duration</p><p className="mt-1 font-semibold">{formatDuration(classDuration(item))}</p></div></div><div className="mt-5 flex flex-wrap gap-2">{item.recording_url && <Button asChild size="sm"><a href={item.recording_url} target="_blank" rel="noreferrer"><Film className="mr-1.5 h-4 w-4" />Open recording <ExternalLink className="ml-1.5 h-3.5 w-3.5" /></a></Button>}<Button size="sm" variant="outline" onClick={() => { setEditing(item); setRecordingUrl(item.recording_url || ""); }}><Link2 className="mr-1.5 h-4 w-4" />{item.recording_url ? "Edit link" : "Add link"}</Button></div></CardContent></Card>;
+      return <Card key={item.id} className="overflow-hidden"><CardContent className="p-5"><div className="flex items-start justify-between gap-4"><div className="min-w-0"><h2 className="truncate text-lg font-black">{item.title}</h2><p className="mt-1 text-sm text-muted-foreground">{item.teacher_name || "Unknown teacher"}{course?.title ? ` · ${course.title}` : ""}</p></div><Badge className={item.recording_url ? "bg-emerald-600 hover:bg-emerald-600" : "bg-amber-500 hover:bg-amber-500"}>{item.recording_url ? "Available" : "Missing link"}</Badge></div><div className="mt-5 grid grid-cols-2 gap-3 text-sm"><div className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-muted-foreground">Class ended</p><p className="mt-1 font-semibold">{item.ended_at ? new Date(item.ended_at).toLocaleString() : "Date unavailable"}</p></div><div className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-muted-foreground">Duration</p><p className="mt-1 font-semibold">{formatDuration(classDuration(item))}</p></div></div><div className="mt-5 flex flex-wrap gap-2">{item.recording_url && <Button size="sm" onClick={() => setPlaying({ url: item.recording_url!, title: item.title, subtitle: course?.title || item.teacher_name || "Class recording", description: item.description, durationMinutes: classDuration(item) })}><Play className="mr-1.5 h-4 w-4 fill-current" />Play recording</Button>}<Button size="sm" variant="outline" onClick={() => { setEditing(item); setRecordingUrl(item.recording_url || ""); }}><Link2 className="mr-1.5 h-4 w-4" />{item.recording_url ? "Edit link" : "Add link"}</Button></div></CardContent></Card>;
     })}</section>
 
     {!recordings.isLoading && !filtered.length && <div className="rounded-3xl border border-dashed bg-white p-12 text-center"><VideoOff className="mx-auto h-10 w-10 text-slate-300" /><h3 className="mt-3 font-black">No matching recordings</h3><p className="text-muted-foreground">Completed classes will appear here automatically.</p></div>}
 
     <Dialog open={!!editing} onOpenChange={(open) => !open && setEditing(null)}><DialogContent><DialogHeader><DialogTitle>Manage recording link</DialogTitle><DialogDescription>Set the HTTPS URL for “{editing?.title}”. Leave it empty to remove the current link.</DialogDescription></DialogHeader><div><Label htmlFor="library-recording-url">Recording URL</Label><Input id="library-recording-url" type="url" placeholder="https://…" value={recordingUrl} onChange={(event) => setRecordingUrl(event.target.value)} /></div><DialogFooter><Button variant="outline" onClick={() => setEditing(null)}>Cancel</Button><Button onClick={() => saveRecording.mutate()} disabled={saveRecording.isPending || (!!recordingUrl && !/^https?:\/\//i.test(recordingUrl))}>Save recording</Button></DialogFooter></DialogContent></Dialog>
+    <VideoPlayerDialog video={playing} onOpenChange={(open) => !open && setPlaying(null)} />
   </div>;
 }
 

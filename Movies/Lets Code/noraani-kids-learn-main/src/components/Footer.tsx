@@ -85,8 +85,9 @@ const Footer = () => {
             <Link to="/privacy-policy" className="hover:text-primary transition-colors">Privacy Policy</Link>
             <Link to="/terms" className="hover:text-primary transition-colors">Terms &amp; Conditions</Link>
             <Link to="/refund-policy" className="hover:text-primary transition-colors">Refund &amp; Cancellation Policy</Link>
+            <Link to="/account-deletion" className="hover:text-primary transition-colors">Delete Account</Link>
           </div>
-          <p className="text-sm">&copy; 2024 Al Afaque. All rights reserved. Made with ❤️ for the Ummah.</p>
+          <p className="text-sm">&copy; 2026 Al Afaque. All rights reserved. Made with ❤️ for the Ummah.</p>
         </div>
       </div>
     </footer>

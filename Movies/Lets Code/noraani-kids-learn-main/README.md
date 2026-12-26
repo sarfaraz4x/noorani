@@ -24,6 +24,14 @@ Fill `.env.local` with the source app's public Supabase URL and anonymous key. N
 | `VITE_HMS_PREBUILT_BASE` | for live teaching | Public 100ms meeting base URL |
 | `VITE_R2_PUBLIC_BASE` | for recordings | Public R2 playback origin for processed 100ms assets |
 
+## Mobile number sign-in
+
+Both clients call Supabase Auth with a +91 mobile number. Supabase generates a six-digit code and invokes the signed `twofactor-send-sms` hook to deliver it through the 2Factor.in OTP1 template. The website calls `verifyOtp` with type `sms` to start the session. Codes expire after five minutes and the UI allows resending after 60 seconds.
+
+Use the same Supabase URL and public key as the app. Keep `TWOFACTOR_API_KEY` and `SEND_SMS_HOOK_SECRET` in the shared Edge Function secrets. See `alafaque/docs/phone-otp-setup.md` in the app repository for hook setup.
+
+Users with email-only accounts can keep using email sign-in or link a mobile number to their existing account from the mobile app before signing in by phone.
+
 ## Commands
 
 ```sh

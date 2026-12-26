@@ -1,13 +1,23 @@
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+function requiredEnv(value: string | undefined, name: string) {
+  const normalized = value?.trim();
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error(
-    "Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY. Copy .env.example to .env.local.",
-  );
+  if (!normalized) {
+    throw new Error(`Missing ${name}. Copy .env.example to .env.local.`);
+  }
+
+  return normalized;
 }
+
+export const supabaseUrl = requiredEnv(
+  import.meta.env.VITE_SUPABASE_URL,
+  "VITE_SUPABASE_URL",
+);
+export const supabaseAnonKey = requiredEnv(
+  import.meta.env.VITE_SUPABASE_ANON_KEY,
+  "VITE_SUPABASE_ANON_KEY",
+);
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {

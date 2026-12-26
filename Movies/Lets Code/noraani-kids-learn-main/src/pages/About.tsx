@@ -60,24 +60,24 @@ const About = () => {
 
   const achievements = [
     {
-      number: "1000+",
-      label: "Students Enrolled",
-      description: "Children from around the world learning with us"
+      number: "Live",
+      label: "Online Classes",
+      description: "Interactive learning led by Alafaque teachers"
     },
     {
-      number: "50+",
-      label: "Certified Teachers",
-      description: "Qualified Islamic educators and native Arabic speakers"
+      number: "Guided",
+      label: "Learning Paths",
+      description: "Structured Quran, Arabic and Islamic studies"
     },
     {
-      number: "24/7",
-      label: "Learning Support",
-      description: "Round-the-clock availability for flexible learning"
+      number: "Flexible",
+      label: "Scheduling",
+      description: "Class times arranged to support family routines"
     },
     {
-      number: "95%",
-      label: "Satisfaction Rate",
-      description: "Parents and students highly satisfied with our programs"
+      number: "Focused",
+      label: "Child-Friendly",
+      description: "Age-appropriate lessons with parental supervision"
     }
   ];
 
@@ -381,4 +381,4 @@ const About = () => {
   );
 };
 
-export default About; 
+export default About;

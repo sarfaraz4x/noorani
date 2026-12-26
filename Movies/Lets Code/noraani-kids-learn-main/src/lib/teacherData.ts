@@ -31,7 +31,7 @@ export async function loadTeacherCourse(courseId: string, teacherId: string) {
 export async function loadTeacherLiveClasses(teacherId: string) {
   const { data, error } = await supabase.from("live_classes").select("id,title,description,teacher_id,teacher_name,course_id,scheduled_at,started_at,ended_at,status,hms_room_id,hms_teacher_code,hms_student_code,hms_room_code,recording_url,viewer_count,is_free_preview,course:courses(title)").eq("teacher_id", teacherId).order("scheduled_at", { ascending: false });
   if (error) throw error;
-  return data as unknown as TeacherLiveClass[];
+  return (data || []) as unknown as TeacherLiveClass[];
 }
 
 export function liveDuration(item: Pick<TeacherLiveClass, "started_at" | "ended_at">) {

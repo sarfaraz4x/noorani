@@ -1,3 +1,4 @@
+import { useOutletContext } from "react-router-dom";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -36,6 +37,7 @@ const difficultyNames: Record<number, string> = {
 };
 
 export default function WordsPage() {
+  const premium = useOutletContext<boolean>();
   const { profile } = useAuth();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
@@ -53,7 +55,7 @@ export default function WordsPage() {
   });
 
   const summaryQuery = useQuery({
-    queryKey: ["vocab-summary", profile?.id],
+    queryKey: ["vocab-summary", premium, profile?.id],
     enabled: !!profile?.id,
     queryFn: async () => {
       const [words, progress] = await Promise.all([
@@ -72,7 +74,7 @@ export default function WordsPage() {
   });
 
   const wordsQuery = useQuery({
-    queryKey: ["vocab-words", category, difficulty, query, sort, page, profile?.id],
+    queryKey: ["vocab-words", premium, category, difficulty, query, sort, page, profile?.id],
     enabled: !!profile?.id,
     queryFn: async () => {
       let request = supabase.from("vocab_words").select(

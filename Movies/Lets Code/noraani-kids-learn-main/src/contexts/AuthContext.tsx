@@ -19,6 +19,7 @@ interface AuthContextValue {
   verifyPhoneOtp: (phone: string, token: string) => AuthResult;
   requestPasswordReset: (email: string) => AuthResult;
   updatePassword: (password: string) => AuthResult;
+  deleteAccount: () => AuthResult;
   refreshProfile: () => Promise<void>;
   signOut: () => AuthResult;
 }
@@ -133,7 +134,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { error };
     },
     sendPhoneOtp: async (phone) => {
-      const { error } = await supabase.auth.signInWithOtp({ phone: phone.trim() });
+      const { error } = await supabase.auth.signInWithOtp({
+        phone: phone.trim(),
+        options: { channel: "sms", shouldCreateUser: true },
+      });
       return { error };
     },
     verifyPhoneOtp: async (phone, token) => {
@@ -149,6 +153,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     updatePassword: async (password) => {
       const { error } = await supabase.auth.updateUser({ password });
       return { error };
+    },
+    deleteAccount: async () => {
+      const { data, error } = await supabase.functions.invoke("delete-account", {
+        body: { confirmation: "DELETE" },
+      });
+      if (error) return { error };
+      if (data?.error) return { error: new Error(data.error) };
+      await supabase.auth.signOut({ scope: "local" });
+      return { error: null };
     },
     refreshProfile: async () => {
       if (session?.user) await loadProfile(session.user);

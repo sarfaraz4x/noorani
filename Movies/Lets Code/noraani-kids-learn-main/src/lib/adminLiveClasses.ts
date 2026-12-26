@@ -24,5 +24,5 @@ export type AdminLiveClass = {
 export async function loadAdminLiveClasses() {
   const { data, error } = await supabase.from("live_classes").select("id,title,description,teacher_id,teacher_name,course_id,scheduled_at,started_at,ended_at,status,hms_room_code,hms_room_id,hms_teacher_code,hms_student_code,recording_url,viewer_count,is_free_preview,course:courses(title)").order("scheduled_at", { ascending: false });
   if (error) throw error;
-  return data as AdminLiveClass[];
+  return (data || []) as AdminLiveClass[];
 }

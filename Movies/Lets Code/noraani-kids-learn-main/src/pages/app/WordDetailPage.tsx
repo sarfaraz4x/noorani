@@ -1,3 +1,4 @@
+import { useOutletContext } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -43,6 +44,7 @@ const difficultyNames: Record<number, string> = {
 const containsArabicScript = (value?: string | null) => !!value && /[\u0600-\u06ff]/.test(value);
 
 export default function WordDetailPage() {
+  const premium = useOutletContext<boolean>();
   const { wordId = "" } = useParams();
   const navigate = useNavigate();
   const { profile } = useAuth();
@@ -51,7 +53,7 @@ export default function WordDetailPage() {
   const [audioPlaying, setAudioPlaying] = useState(false);
 
   const detail = useQuery({
-    queryKey: ["vocab-word", wordId, profile?.id],
+    queryKey: ["vocab-word", premium, wordId, profile?.id],
     enabled: !!wordId && !!profile?.id,
     queryFn: async () => {
       const wordResult = await supabase.from("vocab_words").select("*, category:vocab_categories(name_en,name_ar)").eq("id", wordId).single();
@@ -94,7 +96,7 @@ export default function WordDetailPage() {
     },
     onSuccess: (kind) => {
       setMessage(kind === "bookmark" ? "Bookmark updated" : kind === "reset" ? "Mastery reset" : "Great work — mastery updated");
-      queryClient.invalidateQueries({ queryKey: ["vocab-word", wordId] });
+      queryClient.invalidateQueries({ queryKey: ["vocab-word", premium, wordId] });
       queryClient.invalidateQueries({ queryKey: ["vocab-summary"] });
       queryClient.invalidateQueries({ queryKey: ["vocab-words"] });
     },

@@ -1,3 +1,4 @@
+import VocabularyCheckout, { VocabularyGate } from "./pages/VocabularyCheckout";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -43,6 +44,7 @@ import AdminCoursesPage from "@/pages/admin/AdminCoursesPage";
 import AdminLiveClassesPage from "@/pages/admin/AdminLiveClassesPage";
 import AdminRecordingsPage from "@/pages/admin/AdminRecordingsPage";
 import MobileApp from "@/pages/MobileApp";
+import AccountDeletion from "@/pages/AccountDeletion";
 
 const queryClient = new QueryClient();
 
@@ -59,6 +61,7 @@ const App = () => (
             <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/auth/reset-password" element={<ResetPassword />} />
             <Route path="/dashboard/*" element={<Navigate to="/app" replace />} />
+            <Route path="/checkout/quranic-700" element={<VocabularyCheckout />} />
             <Route path="/pricing" element={<Pricing />} />
             <Route path="/programs" element={<Programs />} />
             <Route path="/curriculum" element={<Curriculum />} />
@@ -71,13 +74,16 @@ const App = () => (
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
             <Route path="/terms" element={<TermsOfService />} />
             <Route path="/refund-policy" element={<RefundPolicy />} />
+            <Route path="/account-deletion" element={<AccountDeletion />} />
             <Route element={<ProtectedRoute />}>
               <Route element={<AppShell />}>
                 <Route path="/app" element={<StudentDashboard />} />
                 <Route path="/app/courses" element={<CoursesPage />} />
                 <Route path="/app/courses/:courseId" element={<CourseDetailPage />} />
+                <Route element={<VocabularyGate />}>
                 <Route path="/app/words" element={<WordsPage />} />
                 <Route path="/app/words/:wordId" element={<WordDetailPage />} />
+                </Route>
                 <Route path="/app/progress" element={<ProgressPage />} />
               </Route>
             </Route>

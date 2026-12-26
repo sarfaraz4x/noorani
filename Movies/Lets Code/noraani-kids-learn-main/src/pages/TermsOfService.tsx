@@ -16,7 +16,7 @@ const TermsOfService = () => {
             <h1 className="text-3xl sm:text-4xl font-bold text-primary mb-2" style={{ fontFamily: "'Fredoka', sans-serif" }}>
               Terms &amp; Conditions
             </h1>
-            <p className="text-slate-500 text-sm mb-2">Last updated: April 3, 2026</p>
+            <p className="text-slate-500 text-sm mb-2">Last updated: July 28, 2026</p>
             <p className="text-slate-600 mb-8">
               Please read these Terms &amp; Conditions carefully before using Al Afaque's website or enrolling in any of our programs. By accessing our website or signing up for our services, you agree to be bound by these terms.
             </p>
@@ -41,6 +41,7 @@ const TermsOfService = () => {
                 <li>Our educational services are intended for children aged 4 to 16 years.</li>
                 <li>All registrations must be completed by a parent or legal guardian who is at least 18 years of age.</li>
                 <li>By registering, the parent/guardian confirms they have the legal authority to enter into this agreement on behalf of the child.</li>
+                <li>The parent/guardian must supervise the child's use of the account and live-class features.</li>
               </ul>
             </div>
 
@@ -64,6 +65,7 @@ const TermsOfService = () => {
                 <li>You are responsible for maintaining the confidentiality of your account credentials.</li>
                 <li>You must notify us immediately if you suspect any unauthorised use of your account.</li>
                 <li>Al Afaque reserves the right to suspend or terminate accounts that violate these Terms.</li>
+                <li>You may permanently delete an account in the app or through our Account Deletion page. Some records may be retained where legally required, as described in our Privacy Policy.</li>
               </ul>
             </div>
 
@@ -72,7 +74,7 @@ const TermsOfService = () => {
               <h2 className="text-xl font-bold text-primary mb-3">5. Fees and Payment</h2>
               <ul className="list-disc pl-6 text-slate-700 space-y-2">
                 <li>All fees are charged in Indian Rupees (INR) and are listed on our Pricing page.</li>
-                <li>Payments are processed securely via Razorpay. We accept UPI, credit/debit cards, net banking, and wallets.</li>
+                <li>Android in-app digital purchases, when offered, are processed through Google Play Billing. Website purchases are processed through Razorpay. Available payment methods depend on the channel and country.</li>
                 <li>Monthly fees are due at the beginning of each billing cycle. Failure to pay may result in suspension of classes.</li>
                 <li>There are no registration or setup fees. You only pay for the plan you select.</li>
                 <li>Prices are subject to change with 30 days' advance notice to enrolled students.</li>
@@ -107,6 +109,7 @@ const TermsOfService = () => {
                 <li>Treat teachers and staff with respect at all times.</li>
                 <li>Ensure the child is in a quiet, distraction-free environment during class.</li>
                 <li>Refrain from recording class sessions without explicit written consent from Al Afaque.</li>
+                <li>Al Afaque may record a class only after notifying participants and obtaining required consent from the account holder or parent/guardian.</li>
                 <li>No inappropriate, offensive, or disruptive behaviour will be tolerated.</li>
               </ul>
               <p className="text-slate-700 mt-3">Al Afaque reserves the right to terminate enrollment without refund in cases of serious misconduct.</p>
